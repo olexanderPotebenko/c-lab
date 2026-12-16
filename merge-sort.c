@@ -4,19 +4,33 @@
 
 const int arr[] = { 10, 15, 20,  5, 6, 6, 30  };
 
-int* sort(size_t length, int* arr) {
+int* sort(size_t length, const int* arr) {
+  if(length == 0) {
+    return NULL;
+  }
+  int* sorted = malloc(length * sizeof(*sorted));
+  if(sorted == NULL) {
+    return NULL;
+  }
   if(length == 1) {
-    return arr;
+    sorted[0] = arr[0];
+    return sorted;
   }
 
   size_t length_a = length / 2;
   size_t length_b = length - length_a;
-  int* a = malloc(length_a * sizeof(*arr));
-  a = sort(length_a, arr);
-  int* b = malloc(length_b * sizeof(*arr));
-  b = sort(length_b, arr + length_a);
+  int* a = sort(length_a, arr);
+  if(a == NULL) {
+    free(sorted);
+    return NULL;
+  }
+  int* b = sort(length_b, arr + length_a);
+  if(b == NULL) {
+    free(sorted);
+    free(a);
+    return NULL;
+  }
 
-  int* sorted = malloc(length * sizeof(*arr));
   for(size_t i = 0, j = 0, k = 0; i < length; i++) {
     if(j == length_a) {
       sorted[i] = b[k];
@@ -33,15 +47,28 @@ int* sort(size_t length, int* arr) {
     }
   }
 
+  free(a);
+  free(b);
+
   return sorted;
 }
 
 int main() {
   size_t length = sizeof(arr)/sizeof(*arr);
-  int* result = sort(length, (int*)arr);
-  for(int i = 0; i < length; i++) {
-    printf("%dth element: %d\n", i, result[i]);
+  int* result = sort(length, arr);
+
+  if (result == NULL) {
+    if(length == 0) {
+      return 0;
+    }
+
+    fputs("Failed to allocate memory\n", stderr);
+    return EXIT_FAILURE;
   }
+  for(size_t i = 0; i < length; i++) {
+    printf("%zuth element: %d\n", i, result[i]);
+  }
+  free(result);
 
   printf("Done");
 }
