@@ -1,10 +1,12 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-int const arr[] = {1, 2, 13, 25, 0, 10, 22, 25, 100, 10, 33, 8, 6, 23, 60, 8};
-size_t length = sizeof(arr) / sizeof(*arr);
+const int arr[] = {1, 2, 13, 25, 0, 10, 22, 25, 100, 10, 33, 8, 6, 23, 60, 8};
+const size_t length = sizeof(arr) / sizeof(*arr);
 
-int *sort(size_t size, const int arr[size]) {
+int *sort(const size_t size, const int *arr) {
   if (size == 0) {
     return NULL;
   }
@@ -18,51 +20,39 @@ int *sort(size_t size, const int arr[size]) {
     return result;
   }
 
-  int *left = NULL; 
-  int *right = NULL;
   int *sorted_left = NULL;
   int *sorted_right = NULL;
-  size_t pivot = size / 2;
-  left = malloc((size - 1) * sizeof(*left));
-  if (left == NULL) {
-    goto failure;
-  }
-  right = malloc((size - 1) * sizeof(*right));
-  if (right == NULL) {
-    goto failure;
-  }
-  size_t l = 0, r = 0;
+  const size_t pivot = size / 2;
+  size_t size_left = 0;
+  size_t size_right = 0;
 
-  for (size_t i = 0; i < size; i++) {
-    if (i == pivot) {
-      continue;
-    }
-
+  for (size_t i = 0; i < size; ++i) {
     if (arr[i] < arr[pivot]) {
-      left[l] = arr[i];
-      l++;
-    } else {
-      right[r] = arr[i];
-      r++;
+      result[size_left] = arr[i];
+      ++size_left;
+    } else if (arr[i] > arr[pivot]) {
+      result[size - 1 - size_right] = arr[i];
+      ++size_right;
     }
   }
-  sorted_left = sort(l, left);
-  if (l > 0 && sorted_left == NULL) {
-    goto failure;
+  if (size_left != 0) {
+    sorted_left = sort(size_left, result);
+    if (sorted_left == NULL) {
+      goto failure;
+    }
+    memcpy(result, sorted_left, size_left * sizeof(*sorted_left));
   }
-  sorted_right = sort(r, right);
-  if (r > 0 && sorted_right == NULL) {
-    goto failure;
+  const size_t size_equal = size - size_left - size_right;
+  for (size_t i = 0; i < size_equal; ++i) {
+    result[size_left + i] = arr[pivot];
   }
-
-  for (size_t i = 0; i < l; i++) {
-    result[i] = sorted_left[i];
-  }
-
-  result[l] = arr[pivot];
-
-  for (size_t i = 0, j = l + 1; i < r; i++, j++) {
-    result[j] = sorted_right[i];
+  if (size_right != 0) {
+    sorted_right = sort(size_right, result + size - size_right);
+    if (sorted_right == NULL) {
+      goto failure;
+    }
+    memcpy(result + size - size_right, sorted_right,
+           size_right * sizeof(*sorted_right));
   }
 
   goto cleanup;
@@ -74,19 +64,14 @@ failure:
 cleanup:
   free(sorted_right);
   free(sorted_left);
-  free(right);
-  free(left);
 
   return result;
 }
 
+#ifndef TEST
 int main() {
   int *res = sort(length, arr);
   if (res == NULL) {
-    if (length == 0) {
-      return 0;
-    }
-
     fputs("Failed to allocate memory\n", stderr);
     return EXIT_FAILURE;
   }
@@ -96,5 +81,6 @@ int main() {
   }
   free(res);
 
-  return 0;
+  return EXIT_SUCCESS;
 }
+#endif
