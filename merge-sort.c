@@ -4,10 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-const int arr[] = {10, 15, 20, 5, 6, 6, 30};
-size_t length = sizeof(arr) / sizeof(*arr);
-
-int *sort(size_t length, const int arr[length]) {
+int *sort(const size_t length, const int *arr) {
   if (length == 0) {
     return NULL;
   }
@@ -24,8 +21,8 @@ int *sort(size_t length, const int arr[length]) {
     return result;
   }
 
-  size_t length_a = length / 2;
-  size_t length_b = length - length_a;
+  const size_t length_a = length / 2;
+  const size_t length_b = length - length_a;
   int *a = NULL;
   int *b = NULL;
   a = sort(length_a, arr);
@@ -37,19 +34,19 @@ int *sort(size_t length, const int arr[length]) {
     goto failure;
   }
 
-  for (size_t i = 0, j = 0, k = 0; i < length; i++) {
+  for (size_t i = 0, j = 0, k = 0; i < length; ++i) {
     if (j == length_a) {
       result[i] = b[k];
-      k++;
+      ++k;
     } else if (k == length_b) {
       result[i] = a[j];
-      j++;
+      ++j;
     } else if (a[j] <= b[k]) {
       result[i] = a[j];
-      j++;
+      ++j;
     } else {
       result[i] = b[k];
-      k++;
+      ++k;
     }
   }
 
@@ -66,21 +63,22 @@ cleanup:
   return result;
 }
 
+#ifndef TEST
 int main() {
+  const int arr[] = {10, 15, 20, 5, 6, 6, 30};
+  const size_t length = sizeof(arr) / sizeof(*arr);
+
   int *result = sort(length, arr);
 
   if (result == NULL) {
-    if (length == 0) {
-      return 0;
-    }
-
-    fputs("!Failed to allocate memory\n", stderr);
+    fputs("Failed to allocate memory\n", stderr);
     return EXIT_FAILURE;
   }
-  for (size_t i = 0; i < length; i++) {
-    printf("%zuth element: %d\n", i, result[i]);
+  for (size_t i = 0; i < length; ++i) {
+    printf("Element #%zu: %d\n", i, result[i]);
   }
   free(result);
 
-  printf("Done");
+  return EXIT_SUCCESS;
 }
+#endif

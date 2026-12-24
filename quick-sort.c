@@ -3,9 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-const int arr[] = {1, 2, 13, 25, 0, 10, 22, 25, 100, 10, 33, 8, 6, 23, 60, 8};
-const size_t length = sizeof(arr) / sizeof(*arr);
-
 int *sort(const size_t size, const int *arr) {
   if (size == 0) {
     return NULL;
@@ -70,6 +67,9 @@ cleanup:
 
 #ifndef TEST
 int main() {
+  const int arr[] = {1, 2, 13, 25, 0, 10, 22, 25, 100, 10, 33, 8, 6, 23, 60, 8};
+  const size_t length = sizeof(arr) / sizeof(*arr);
+
   int *res = sort(length, arr);
   if (res == NULL) {
     fputs("Failed to allocate memory\n", stderr);
